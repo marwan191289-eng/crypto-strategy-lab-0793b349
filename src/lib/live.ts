@@ -56,7 +56,10 @@ async function loadDesk(coin: Coin): Promise<Desk> {
 
 async function loadLiveDesks(): Promise<LiveDeskData> {
   try {
-    const [btc, eth] = await Promise.all(COINS.map(loadDesk));
+    const loaded = await Promise.all(COINS.map(loadDesk));
+    const btc = loaded[0];
+    const eth = loaded[1];
+    if (!btc || !eth) throw new Error("incomplete market data");
     return { desks: { BTC: btc, ETH: eth }, failed: false, updatedAt: Date.now() };
   } catch {
     return { desks: null, failed: true, updatedAt: null };
